@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chibi Companion</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+body{margin:0;overflow:hidden;font-family:system-ui;background:linear-gradient(135deg,#ffd6ea,#e7d7ff,#d6f7ff);height:100vh}
+#bg{position:fixed;inset:0;overflow:hidden}
+.particle{position:absolute;border-radius:999px;background:rgba(255,255,255,.4);animation:float linear infinite}
+@keyframes float{0%{transform:translateY(0)}50%{transform:translateY(-20px)}100%{transform:translateY(0)}}
+#bubble{transition:.35s ease}
+#chibi{position:absolute;bottom:60px;left:50%;transform:translateX(-50%);cursor:grab;user-select:none;transition:.2s}
+.floaty{animation:bounce 2.5s infinite ease-in-out}
+@keyframes bounce{50%{transform:translateX(-50%) translateY(-8px)}}
+.eye{transition:.2s}
+.sleepy .eye{transform:scaleY(.15)}
+.angry .eye{transform:translateY(2px)}
+.blush{opacity:0;transition:.2s}
+.happy .blush,.embarrassed .blush{opacity:1}
+.excitedAura{display:none}
+.excited .excitedAura{display:block}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+
+<div class="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-white/25 backdrop-blur-xl border border-white/30 rounded-[28px] px-6 py-4 text-center shadow-2xl">
+<h1 class="font-bold text-xl">🦊 Fox Spirit Companion</h1>
+<p class="text-sm opacity-70">Pet, click, drag, hover, idle — she reacts ✨</p>
+</div>
+
+<div id="bubble" class="fixed top-32 left-1/2 -translate-x-1/2 z-50 bg-white/25 backdrop-blur-xl border border-white/30 rounded-[28px] px-5 py-3 shadow-xl text-center max-w-xs">
+Hii~ I am your fox spirit ✨
+</div>
+
+<div id="emotion" class="fixed top-52 left-1/2 -translate-x-1/2 font-bold text-pink-700 z-50">
+🖤 Happy
+</div>
+
+<div id="chibi" class="floaty happy">
+<svg width="260" height="320" viewBox="0 0 260 320">
+<ellipse cx="130" cy="290" rx="45" ry="10" fill="rgba(0,0,0,.15)"/>
+<ellipse class="excitedAura" cx="130" cy="160" rx="90" ry="90" fill="rgba(255,200,80,.25)"/>
+<path d="M78 205 Q40 235 60 270" stroke="#f4a261" stroke-width="18" fill="none" stroke-linecap="round"/>
+<rect x="82" y="150" width="95" height="110" rx="38" fill="#ffbd73"/>
+<circle cx="130" cy="110" r="58" fill="#ffd9a8"/>
+<path d="M80 95 Q130 10 180 95" fill="#ff9f68"/>
+<path d="M92 65 L82 25 L112 58" fill="#ff9f68"/>
+<path d="M168 65 L178 25 L148 58" fill="#ff9f68"/>
+<ellipse class="eye" cx="108" cy="112" rx="7" ry="12" fill="#222"/>
+<ellipse class="eye" cx="152" cy="112" rx="7" ry="12" fill="#222"/>
+<ellipse class="blush" cx="92" cy="132" rx="12" ry="6" fill="#ff94b8"/>
+<ellipse class="blush" cx="168" cy="132" rx="12" ry="6" fill="#ff94b8"/>
+<path id="mouth" d="M118 145 Q130 155 142 145" stroke="#7a2d1f" stroke-width="4" fill="none" stroke-linecap="round"/>
+</svg>
+</div>
+
+<div class="fixed bottom-4 left-1/2 -translate-x-1/2 flex gap-2 bg-white/20 border border-white/30 rounded-full p-2 backdrop-blur-xl z-50">
+<button class="bg-white/40 hover:bg-white/60 px-4 py-2 rounded-full">🦊 Fox</button>
+<button class="bg-white/40 hover:bg-white/60 px-4 py-2 rounded-full">🤖 Robot</button>
+<button class="bg-white/40 hover:bg-white/60 px-4 py-2 rounded-full">🧙 Wizard</button>
+</div>
+
+<script>
+const chibi=document.getElementById('chibi');
+const bubble=document.getElementById('bubble');
+const emotion=document.getElementById('emotion');
+const mouth=document.getElementById('mouth');
+let clicks=0,idleTimer,drag=false,offsetX=0,offsetY=0;
+
+const talks={
+happy:['Headpats? 🥺','You look nice today ✨','Yayyy!'],
+angry:['STOP CLICKING 😤','Too many pokes!!','Hey!! rude 😠'],
+sleepy:['zzz... sleepy 🌙','Nap time...'],
+excited:['YOU CAME BACK!! ✨','YAYYYY!!'],
+embarrassed:['S-stop staring 🥺'],
+curious:['What are you doing? 👀','Ooo what is that?'],
+surprised:['WAAAH 😳'],
+sad:['Don’t leave too long 🥺']
+};
+
+function setMood(m){
+chibi.className='floaty '+m;
+emotion.textContent={happy:'🖤 Happy',angry:'😡 Angry',sleepy:'😴 Sleepy',excited:'✨ Excited',embarrassed:'🥺 Embarrassed',curious:'👀 Curious',surprised:'😳 Surprised',sad:'☹️ Sad'}[m];
+const arr=talks[m];
+bubble.textContent=arr[Math.floor(Math.random()*arr.length)];
+if(m==='angry') mouth.setAttribute('d','M118 150 Q130 140 142 150');
+else if(m==='sad'||m==='sleepy') mouth.setAttribute('d','M118 152 Q130 145 142 152');
+else mouth.setAttribute('d','M118 145 Q130 155 142 145');
+}
+
+function resetIdle(){
+clearTimeout(idleTimer);
+idleTimer=setTimeout(()=>setMood('sleepy'),10000);
+}
+resetIdle();
+
+for(let i=0;i<35;i++){
+const p=document.createElement('div');
+p.className='particle';
+p.style.left=Math.random()*100+'%';
+p.style.top=Math.random()*100+'%';
+p.style.width=(Math.random()*8+4)+'px';
+p.style.height=p.style.width;
+p.style.animationDuration=(Math.random()*5+4)+'s';
+document.getElementById('bg').appendChild(p);
+}
+
+chibi.addEventListener('click',()=>{
+clicks++;
+if(clicks>=5)setMood('angry');
+else setMood('happy');
+resetIdle();
+});
+chibi.addEventListener('mouseenter',()=>setMood('embarrassed'));
+document.addEventListener('mousemove',()=>{if(!drag)setMood('curious');resetIdle()});
+document.addEventListener('keydown',()=>{setMood('curious');resetIdle()});
+window.addEventListener('focus',()=>setMood('excited'));
+
+chibi.addEventListener('mousedown',e=>{drag=true;offsetX=e.clientX-chibi.offsetLeft;offsetY=e.clientY-chibi.offsetTop;chibi.style.transition='0s'});
+document.addEventListener('mousemove',e=>{if(!drag)return;chibi.style.left=e.clientX-offsetX+'px';chibi.style.top=e.clientY-offsetY+'px';chibi.style.bottom='auto';chibi.style.transform='none';});
+document.addEventListener('mouseup',()=>{if(drag){drag=false;setMood('surprised');setTimeout(()=>setMood('happy'),1000);}});
+</script>
+</body>
+</html>
